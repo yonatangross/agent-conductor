@@ -1,0 +1,31 @@
+name: Idea
+description: Suggest a doc or prompt improvement
+title: "[idea]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Small, focused ideas fit best. Link to architecture sections when you can.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      placeholder: New users do not know how to pick lane model size.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Touch areas
+      options:
+        - label: CONDUCTOR.md
+        - label: README.md
+        - label: docs/ARCHITECTURE.md
+        - label: templates/
+        - label: examples/

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Architecture guide
+    url: https://github.com/yonatangross/agent-conductor/blob/main/docs/ARCHITECTURE.md
+    about: Read how rings, lanes, and verification fit together
+  - name: Security
+    url: https://github.com/yonatangross/agent-conductor/blob/main/SECURITY.md
+    about: Report a vulnerability privately

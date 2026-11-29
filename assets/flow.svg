@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 120" role="img" aria-label="Conductor flow">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d6a446"/>
+      <stop offset="1" stop-color="#8f611b"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f2f68"/>
+    </marker>
+    <style>
+      .box { fill: #fffaf1; stroke: #5f2f68; stroke-width: 1.4; }
+      .title { font: 600 12px ui-sans-serif, system-ui, sans-serif; fill: #241627; }
+      .sub { font: 500 10px ui-sans-serif, system-ui, sans-serif; fill: #846f87; }
+      .wire { fill: none; stroke: #5f2f68; stroke-width: 1.2; marker-end: url(#arrow); }
+      .wire-gold { stroke: #d6a446; stroke-dasharray: 4 6; }
+    </style>
+  </defs>
+  <rect x="4" y="34" width="118" height="52" rx="10" class="box"/>
+  <text x="63" y="56" text-anchor="middle" class="title">Conductor</text>
+  <text x="63" y="72" text-anchor="middle" class="sub">plans, routes</text>
+
+  <path d="M122 60 H158" class="wire wire-gold"><animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.6s" repeatCount="indefinite"/></path>
+  <text x="140" y="48" text-anchor="middle" class="sub">brief</text>
+
+  <rect x="162" y="34" width="132" height="52" rx="10" class="box"/>
+  <text x="228" y="56" text-anchor="middle" class="title">Lanes</text>
+  <text x="228" y="72" text-anchor="middle" class="sub">any harness</text>
+
+  <path d="M294 60 H330" class="wire wire-gold"><animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.6s" repeatCount="indefinite"/></path>
+  <text x="312" y="48" text-anchor="middle" class="sub">report</text>
+
+  <rect x="334" y="34" width="148" height="52" rx="10" class="box"/>
+  <text x="408" y="56" text-anchor="middle" class="title">Cross review</text>
+  <text x="408" y="72" text-anchor="middle" class="sub">other model</text>
+
+  <path d="M482 60 H518" class="wire wire-gold"><animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.6s" repeatCount="indefinite"/></path>
+  <text x="500" y="48" text-anchor="middle" class="sub">LAND</text>
+
+  <rect x="522" y="34" width="118" height="52" rx="10" class="box"/>
+  <text x="581" y="56" text-anchor="middle" class="title">Merge gate</text>
+  <text x="581" y="72" text-anchor="middle" class="sub">green checks</text>
+
+  <path d="M640 60 H676" class="wire wire-gold"><animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.6s" repeatCount="indefinite"/></path>
+  <text x="658" y="48" text-anchor="middle" class="sub">verified</text>
+
+  <rect x="680" y="34" width="118" height="52" rx="10" class="box"/>
+  <text x="739" y="56" text-anchor="middle" class="title">Handoff</text>
+  <text x="739" y="72" text-anchor="middle" class="sub">fresh session</text>
+
+  <text x="460" y="108" text-anchor="middle" class="sub">Only decisions that are yours come back to you.</text>
+</svg>

@@ -22,10 +22,15 @@ for (const id of ids) {
 }
 // @flow-layout:start
 // Pure layout of the process diagram. Input: the canvas width in CSS px.
-// Output: node boxes and arrows in the same CSS px, every box inside [0, width].
-// Wide (>= 680 px): the 920 x 360 design scaled uniformly to the width.
-// Narrow: one column stacked top to bottom, a loop drawn in the left gutter.
+// Output: node boxes with text positions, arrow paths with label anchors, all in CSS px.
+// Wide (canvas >= 782 px, scale s = W / 920 >= 0.85): the 920 x 360 design scaled uniformly,
+// text included, so each subtitle keeps its place inside its box at every width.
+// Narrow (below 782 px): one column stacked top to bottom, the HOLD loop in a left gutter,
+// text at the design sizes.
 function flowLayout(W) {
+  const WIDE_MIN = 782;
+  const DESIGN_W = 920;
+  const DESIGN_H = 360;
   const nodes = [
     { id: "goal", x: 70, y: 180, w: 120, h: 56, label: "Goal", sub: "you" },
     { id: "conductor", x: 230, y: 160, w: 130, h: 72, label: "Conductor", sub: "briefs + beats" },
@@ -36,22 +41,74 @@ function flowLayout(W) {
     { id: "merge", x: 790, y: 100, w: 110, h: 52, label: "Merge", sub: "door" },
     { id: "handoff", x: 790, y: 220, w: 110, h: 52, label: "Handoff", sub: "next session" },
   ];
-  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  if (W >= 680) {
-    const s = W / 920;
-    const arrows = [
-      { label: "intent", x1: 190, y1: 188, x2: 228, y2: 188 },
-      { label: "briefs", x1: 360, y1: 175, x2: 418, y2: 98 },
-      { label: "work", x1: 360, y1: 195, x2: 418, y2: 198 },
-      { label: "diff", x1: 570, y1: 198, x2: 638, y2: 188 },
-      { label: "LAND", x1: 770, y1: 180, x2: 788, y2: 126 },
-      { label: "state", x1: 770, y1: 210, x2: 788, y2: 246 },
-      { label: "HOLD loop", kind: "loop", x1: 495, y1: 326, x2: 300, y2: 240, dash: true },
-    ].map((a) => ({ ...a, x1: a.x1 * s, y1: a.y1 * s, x2: a.x2 * s, y2: a.y2 * s }));
+  // A box in CSS px. Every text offset and size is a multiple of s, so text scales with the box.
+  const box = (n, x, y, w, h, s) => ({
+    label: n.label,
+    sub: n.sub,
+    x,
+    y,
+    w,
+    h,
+    textX: x + 12 * s,
+    labelY: y + h - 24 * s,
+    subY: y + h - 6 * s,
+    labelPx: 13 * s,
+    subPx: 11 * s,
+  });
+  // A straight arrow between two points, label off the line on the open side.
+  const line = (label, x1, y1, x2, y2, px) => {
+    const horizontal = Math.abs(x2 - x1) >= Math.abs(y2 - y1);
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    return {
+      label,
+      px,
+      dash: false,
+      path: [[x1, y1], [x2, y2]],
+      head: { x: x2, y: y2, ang: Math.atan2(y2 - y1, x2 - x1) },
+      labelX: horizontal ? mx : mx + 8,
+      labelY: horizontal ? my - 9 : my + 3,
+      anchor: horizontal ? "middle" : "start",
+    };
+  };
+  if (W >= WIDE_MIN) {
+    const s = W / DESIGN_W;
+    const designArrows = [
+      line("intent", 190, 188, 228, 188, 10),
+      line("briefs", 360, 175, 418, 98, 10),
+      line("work", 360, 195, 418, 198, 10),
+      line("diff", 570, 198, 638, 188, 10),
+      // LAND and state sit in the open space beside the Review column, right-aligned against it,
+      // because the 20-unit gap to Merge and Handoff cannot hold a label.
+      { ...line("LAND", 770, 180, 788, 126, 10), labelX: 764, labelY: 150, anchor: "end" },
+      { ...line("state", 770, 210, 788, 246, 10), labelX: 764, labelY: 252, anchor: "end" },
+      // The HOLD loop leaves the reports box from its bottom edge, runs under the lanes row
+      // (y 344, below every box bottom at 326) and rises into the conductor's bottom edge.
+      {
+        label: "HOLD loop",
+        px: 10,
+        dash: true,
+        path: [[495, 326], [495, 344], [280, 344], [280, 232]],
+        head: { x: 280, y: 232, ang: -Math.PI / 2 },
+        labelX: 387,
+        labelY: 338,
+        anchor: "middle",
+      },
+    ];
+    const arrows = designArrows.map((a) => ({
+      label: a.label,
+      px: a.px * s,
+      dash: a.dash,
+      path: a.path.map(([x, y]) => [x * s, y * s]),
+      head: { x: a.head.x * s, y: a.head.y * s, ang: a.head.ang },
+      labelX: a.labelX * s,
+      labelY: a.labelY * s,
+      anchor: a.anchor,
+    }));
     return {
       width: W,
-      height: Math.round(360 * s),
-      nodes: nodes.map((n) => ({ label: n.label, sub: n.sub, x: n.x * s, y: n.y * s, w: n.w * s, h: n.h * s })),
+      height: Math.round(DESIGN_H * s),
+      nodes: nodes.map((n) => box(n, n.x * s, n.y * s, n.w * s, n.h * s, s)),
       arrows,
     };
   }
@@ -63,26 +120,29 @@ function flowLayout(W) {
   const top = 12;
   const order = ["goal", "conductor", "any", "work", "reports", "review", "merge", "handoff"];
   const placed = order.map((id, i) => {
-    const n = byId[id];
-    return { label: n.label, sub: n.sub, x, y: top + i * (h + gap), w: nodeW, h };
+    const n = nodes.find((m) => m.id === id);
+    return box(n, x, top + i * (h + gap), nodeW, h, 1);
   });
-  const labels = ["intent", "briefs", "", "", "diff", "LAND", "state"];
-  const arrows = labels.map((label, i) => {
+  const chainLabels = ["intent", "briefs", "", "", "diff", "LAND", "state"];
+  const arrows = chainLabels.map((label, i) => {
     const a = placed[i];
     const b = placed[i + 1];
-    return { label, x1: a.x + a.w / 2, y1: a.y + a.h, x2: b.x + b.w / 2, y2: b.y };
+    return line(label, a.x + a.w / 2, a.y + a.h, b.x + b.w / 2, b.y, 10);
   });
   const review = placed[5];
   const reports = placed[4];
+  const yR = review.y + review.h / 2;
+  const yP = reports.y + reports.h / 2;
+  const gx = gutter - 16;
   arrows.push({
     label: "HOLD loop",
-    kind: "loop",
+    px: 10,
     dash: true,
-    x1: review.x,
-    y1: review.y + review.h / 2,
-    x2: reports.x,
-    y2: reports.y + reports.h / 2,
-    gx: gutter - 16,
+    path: [[review.x, yR], [gx, yR], [gx, yP], [reports.x, yP]],
+    head: { x: reports.x, y: yP, ang: 0 },
+    labelX: gx + 4,
+    labelY: (yR + yP) / 2 + 3,
+    anchor: "start",
   });
   return {
     width: W,
@@ -108,21 +168,21 @@ function drawFlow() {
   const ink = styles.getPropertyValue("--ink").trim() || "#0f0a05";
   const mute = styles.getPropertyValue("--mute").trim() || "#58514a";
   const brand = styles.getPropertyValue("--primary").trim() || "#8a6415";
-  const line = styles.getPropertyValue("--line").trim() || "#e8e0d7";
+  const lineColor = styles.getPropertyValue("--line").trim() || "#e8e0d7";
   const card = styles.getPropertyValue("--card").trim() || "#fff";
   for (const n of L.nodes) {
     ctx.fillStyle = card;
-    ctx.strokeStyle = line;
+    ctx.strokeStyle = lineColor;
     ctx.lineWidth = 1.5;
     roundRect(ctx, n.x, n.y, n.w, n.h, 10);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = ink;
-    ctx.font = "600 13px system-ui,sans-serif";
-    ctx.fillText(n.label, n.x + 12, n.y + 28);
+    ctx.font = `600 ${n.labelPx}px system-ui,sans-serif`;
+    ctx.fillText(n.label, n.textX, n.labelY);
     ctx.fillStyle = mute;
-    ctx.font = "500 11px system-ui,sans-serif";
-    ctx.fillText(n.sub, n.x + 12, n.y + 46);
+    ctx.font = `500 ${n.subPx}px system-ui,sans-serif`;
+    ctx.fillText(n.sub, n.textX, n.subY);
   }
   for (const a of L.arrows) drawArrow(ctx, a, brand, mute, card);
   canvas.dataset.boxes = JSON.stringify(L.nodes.map(({ label, x, y, w, h }) => ({ label, x, y, w, h })));
@@ -142,41 +202,22 @@ function drawFlow() {
     c.fillStyle = color;
     c.lineWidth = a.dash ? 1.2 : 1.8;
     c.setLineDash(a.dash ? [5, 5] : []);
-    let mx;
-    let my;
-    let tip = { x: a.x2, y: a.y2, ang: Math.atan2(a.y2 - a.y1, a.x2 - a.x1) };
-    if (a.kind === "loop") {
-      const cx = a.gx ?? (a.x1 + a.x2) / 2 + 60;
-      const cy = (a.y1 + a.y2) / 2 + (a.gx ? 0 : 40);
-      c.beginPath();
-      c.moveTo(a.x1, a.y1);
-      c.quadraticCurveTo(cx, cy, a.x2, a.y2);
-      c.stroke();
-      tip = { x: a.x2, y: a.y2, ang: Math.atan2(a.y2 - cy, a.x2 - cx) };
-      mx = cx;
-      my = cy;
-    } else {
-      c.beginPath();
-      c.moveTo(a.x1, a.y1);
-      c.lineTo(a.x2, a.y2);
-      c.stroke();
-      mx = (a.x1 + a.x2) / 2;
-      my = (a.y1 + a.y2) / 2;
-    }
+    c.beginPath();
+    c.moveTo(a.path[0][0], a.path[0][1]);
+    for (const [px, py] of a.path.slice(1)) c.lineTo(px, py);
+    c.stroke();
     c.setLineDash([]);
-    arrowHead(c, tip.x, tip.y, tip.ang, color);
+    arrowHead(c, a.head.x, a.head.y, a.head.ang, color);
     if (!a.label) return;
-    c.font = "600 10px ui-monospace,Menlo,monospace";
-    const horizontal = Math.abs(a.x2 - a.x1) >= Math.abs(a.y2 - a.y1);
-    const tw = c.measureText(a.label).width;
-    const tx = horizontal ? mx - tw / 2 : mx + 8;
-    const ty = horizontal ? my - 9 : my + 3;
+    c.font = `600 ${a.px}px ui-monospace,Menlo,monospace`;
+    c.textAlign = a.anchor;
     c.lineJoin = "round";
-    c.lineWidth = 4;
+    c.lineWidth = Math.max(3, a.px * 0.4);
     c.strokeStyle = halo;
-    c.strokeText(a.label, tx, ty);
+    c.strokeText(a.label, a.labelX, a.labelY);
     c.fillStyle = labelColor;
-    c.fillText(a.label, tx, ty);
+    c.fillText(a.label, a.labelX, a.labelY);
+    c.textAlign = "start";
   }
   function arrowHead(c, x, y, ang, color) {
     const size = 7;
@@ -189,8 +230,13 @@ function drawFlow() {
     c.fill();
   }
 }
-drawFlow();
-let lastWidth = canvas?.clientWidth ?? 0;
+const body = document.body;
+const siteThemeSync = () => {
+  body.classList.toggle("site-dark-sync", body.getAttribute("data-theme") === "dark");
+  drawFlow();
+};
+siteThemeSync();
+let lastWidth = Math.round(canvas?.clientWidth ?? 0);
 if (canvas && typeof ResizeObserver !== "undefined") {
   new ResizeObserver(() => {
     const w = Math.round(canvas.clientWidth);
@@ -199,10 +245,4 @@ if (canvas && typeof ResizeObserver !== "undefined") {
     drawFlow();
   }).observe(canvas);
 }
-const body = document.body;
-const siteThemeSync = () => {
-  body.classList.toggle("site-dark-sync", body.getAttribute("data-theme") === "dark");
-  drawFlow();
-};
-siteThemeSync();
 new MutationObserver(siteThemeSync).observe(body, { attributes: true, attributeFilter: ["data-theme"] });

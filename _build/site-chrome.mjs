@@ -6,6 +6,7 @@ if (rail && menu) menu.innerHTML = rail.innerHTML;
 toggle?.addEventListener("click", () => {
   const open = mobile?.getAttribute("data-open") === "1";
   mobile?.setAttribute("data-open", open ? "0" : "1");
+  toggle.setAttribute("aria-expanded", open ? "false" : "true");
 });
 const links = [...document.querySelectorAll(".site-rail a, #sections-menu a")];
 const ids = links.map((a) => a.getAttribute("href")?.slice(1)).filter(Boolean);

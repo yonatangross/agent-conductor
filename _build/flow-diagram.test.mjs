@@ -58,7 +58,7 @@ function samplePath(path) {
 
 function labelRect(a, node) {
   const w = textWidth(a.label, a.px, "mono");
-  const x0 = a.anchor === "middle" ? a.labelX - w / 2 : a.anchor === "end" ? a.labelX - w : a.labelX;
+  const x0 = a.anchor === "center" ? a.labelX - w / 2 : a.anchor === "end" ? a.labelX - w : a.labelX;
   return { x: x0, y: a.labelY - a.px * 0.8, w, h: a.px * 1.05 };
 }
 
@@ -89,6 +89,8 @@ function assertGeometry(W, L) {
       const hit = L.nodes.find((n) => insideBox(px, py, n, INSET));
       assert.ok(!hit, `${a.label} path crosses ${hit?.label} (${hit?.sub}) at (${px.toFixed(1)}, ${py.toFixed(1)}) ${where}`);
     }
+    // CanvasTextAlign accepts only these values. Any other anchor is silently ignored by the browser.
+    assert.ok(["start", "end", "left", "right", "center"].includes(a.anchor), `${a.label} has invalid anchor "${a.anchor}" ${where}`);
     const r = labelRect(a, null);
     assert.ok(r.x >= -EPS && r.x + r.w <= W + EPS, `${a.label} label x ${r.x.toFixed(1)}..${(r.x + r.w).toFixed(1)} outside 0..${W} ${where}`);
     const boxHit = L.nodes.find((n) => rectOverlap(r, n));

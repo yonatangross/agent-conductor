@@ -1478,7 +1478,7 @@ function flowLayout(W) {
       head: { x: x2, y: y2, ang: Math.atan2(y2 - y1, x2 - x1) },
       labelX: horizontal ? mx : mx + 8,
       labelY: horizontal ? my - 9 : my + 3,
-      anchor: horizontal ? "middle" : "start",
+      anchor: horizontal ? "center" : "start",
     };
   };
   if (W >= WIDE_MIN) {
@@ -1502,7 +1502,7 @@ function flowLayout(W) {
         head: { x: 280, y: 232, ang: -Math.PI / 2 },
         labelX: 387,
         labelY: 338,
-        anchor: "middle",
+        anchor: "center",
       },
     ];
     const arrows = designArrows.map((a) => ({

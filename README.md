@@ -16,13 +16,11 @@ Fill in the Setup block at the top of `~/conductor/CLAUDE.md`, then give the con
 
 **From the same author:** [OrchestKit](https://orchestkit.dev/?utm_source=github&utm_medium=readme&utm_campaign=agent_conductor), free open source skills and agents for coding assistants · [yonyon.ai](https://yonyon.ai/?utm_source=github&utm_medium=readme&utm_campaign=agent_conductor), AI agents for business
 
-![Agent conductor social card](assets/card-1280x640.png)
-
 **One conductor, many lanes, checked work: you set goals, the prompt routes jobs, and only real decisions come back to you.**
 
 <img src="assets/flow.svg" alt="Flow from conductor to lanes, cross-model review, merge gate, and handoff" width="100%"/>
 
-[Launch video (square)](https://github.com/yonatangross/agent-conductor/releases) · [Launch video (wide)](https://github.com/yonatangross/agent-conductor/releases) · [Poster](assets/launch-poster.png) · [Teaser GIF](assets/launch-teaser.gif)
+[Poster](assets/launch-poster.png) · [Teaser GIF](assets/launch-teaser.gif)
 
 ## Quickstart
 

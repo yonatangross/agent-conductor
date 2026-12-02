@@ -1,10 +1,26 @@
-![Agent conductor social card](assets/card-1280x640.png)
+# Agent conductor
+
+A prompt kit for running several AI coding agents at once. One conductor session plans and routes, each job that writes code gets its own git worktree, a different agent reviews, and only real decisions come back to you. Plain Markdown, MIT, written for Claude Code.
+
+**30-second start** (needs git and Claude Code):
+
+```bash
+git clone --depth 1 https://github.com/yonatangross/agent-conductor.git ~/agent-conductor
+mkdir -p ~/conductor/.conductor/inbox/done
+cp -n ~/agent-conductor/CONDUCTOR.md ~/conductor/CLAUDE.md
+cp -R ~/agent-conductor/templates ~/conductor/
+cd ~/conductor && claude
+```
+
+Fill in the Setup block at the top of `~/conductor/CLAUDE.md`, then give the conductor one goal with a finish line and a budget. `cp -n` keeps a `CLAUDE.md` you already have there.
+
+**From the same author:** [OrchestKit](https://orchestkit.dev/?utm_source=github&utm_medium=readme&utm_campaign=agent_conductor), free open source skills and agents for coding assistants · [yonyon.ai](https://yonyon.ai/?utm_source=github&utm_medium=readme&utm_campaign=agent_conductor), AI agents for business
 
 **One conductor, many lanes, checked work: you set goals, the prompt routes jobs, and only real decisions come back to you.**
 
 <img src="assets/flow.svg" alt="Flow from conductor to lanes, cross-model review, merge gate, and handoff" width="100%"/>
 
-[Launch video (square)](https://github.com/yonatangross/agent-conductor/releases) · [Launch video (wide)](https://github.com/yonatangross/agent-conductor/releases) · [Poster](assets/launch-poster.png) · [Teaser GIF](assets/launch-teaser.gif)
+[Poster](assets/launch-poster.png) · [Teaser GIF](assets/launch-teaser.gif)
 
 ## Quickstart
 
